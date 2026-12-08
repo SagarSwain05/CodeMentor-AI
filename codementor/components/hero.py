@@ -257,6 +257,49 @@ def hero() -> rx.Component:
                     spacing="3",
                 ),
 
+                rx.box(
+                    rx.hstack(
+                        rx.icon("package", size=18, color=COLORS["accent_blue"]),
+                        rx.vstack(
+                            rx.text(
+                                "Coding Task Factory",
+                                font_size="13px",
+                                font_weight="700",
+                                color=COLORS["text_primary"],
+                            ),
+                            rx.text(
+                                "Browse Click benchmark tasks and request Harbor-validated packages.",
+                                font_size="12px",
+                                color=COLORS["text_secondary"],
+                                line_height="1.5",
+                            ),
+                            spacing="1",
+                            align="start",
+                        ),
+                        rx.spacer(),
+                        rx.link(
+                            rx.button(
+                                "Explore",
+                                size="2",
+                                variant="outline",
+                                color=COLORS["text_secondary"],
+                                border_color=COLORS["border"],
+                            ),
+                            href="/task-factory",
+                            flex_shrink="0",
+                        ),
+                        spacing="3",
+                        align="center",
+                        width="100%",
+                    ),
+                    padding="12px 14px",
+                    background=COLORS["bg_secondary"],
+                    border=f"1px solid {COLORS['border']}",
+                    border_radius="10px",
+                    width="100%",
+                    max_width="500px",
+                ),
+
                 # Stats row
                 rx.hstack(
                     _stat_item("6+",    "Analysis\nModules"),
