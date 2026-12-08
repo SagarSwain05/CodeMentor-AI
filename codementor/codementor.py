@@ -20,6 +20,7 @@ from codementor.pages.analyze import analyze
 from codementor.pages.history import history
 from codementor.pages.about import about
 from codementor.pages.settings import settings
+from codementor.pages.task_factory import task_factory
 
 
 # ─── App Configuration ────────────────────────────────────────────────────────
@@ -73,4 +74,11 @@ app.add_page(
     route="/settings",
     title="Settings — AI Code Reviewer",
     description="Configure your AI Code Reviewer API keys and preferences.",
+)
+
+app.add_page(
+    task_factory,
+    route="/task-factory",
+    title="Task Factory — CodeMentor AI",
+    description="Inspect generated coding tasks and validation evidence.",
 )

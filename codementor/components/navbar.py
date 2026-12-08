@@ -103,6 +103,7 @@ def navbar() -> rx.Component:
                 nav_link("Home", "/"),
                 nav_link("Review Code", "/analyze"),
                 nav_link("History", "/history"),
+                nav_link("Task Factory", "/task-factory"),
                 nav_link("About", "/about"),
                 spacing="1",
             ),

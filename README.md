@@ -161,6 +161,11 @@ mutants. By default, Harbor must then report rewards of 0.0 for `nop` and 1.0 fo
 See [the Task Factory technical explanation](docs/TECHNICAL_EXPLANATION.md) for the architecture,
 package layout, validation gates, and current limitations.
 
+The browser inspector is available at `/task-factory`. It reads task packages, the validation
+report, and saved Harbor evidence in both local and hosted deployments. Harbor execution is
+local-only: run the app with `TASK_FACTORY_ENABLE_HARBOR_RUNNER=1`, Docker, and Harbor on `PATH`.
+Fly/Reflex Cloud runtimes remain read-only regardless of this setting.
+
 
 ---
 

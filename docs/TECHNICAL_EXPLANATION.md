@@ -81,6 +81,19 @@ collects and restores automatically for the separate verifier.
 The task metadata records the repository, full `base_commit`, license, and variation axis.
 The Harbor task manifest follows the current `schema_version = "1.4"` task format.
 
+## Web inspector and local runner
+
+The `/task-factory` page exposes the task instructions, `task.toml`, reference patch, validation
+report, saved Harbor result/log files, and live run output. Artifact paths are resolved relative
+to the repository, task selection is restricted to package directories with a manifest, symlinks
+and path traversal are rejected, and displayed text is size-limited.
+
+The hosted app is read-only. Live lint/nop/oracle execution is enabled only on a local host when
+`TASK_FACTORY_ENABLE_HARBOR_RUNNER=1`, Harbor, and Docker are all available; Fly/Reflex Cloud
+environment markers disable it regardless of the opt-in flag. The runner uses fixed argument
+vectors and allowlisted task IDs/modes with `create_subprocess_exec` (no shell), limits concurrent
+runs, streams bounded output, and terminates jobs after 45 minutes.
+
 ## Reused CodeMentor AI components
 
 - `gemini_service.generate_text` reuses configured LLM provider failover and JSON response mode.
