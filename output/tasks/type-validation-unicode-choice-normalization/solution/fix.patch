@@ -1,0 +1,43 @@
+diff --git a/src/click/types.py b/src/click/types.py
+index 684cb3b..b5470dd 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -256,15 +256,23 @@ class Choice(ParamType, t.Generic[ParamTypeValue]):
+     name = "choice"
+ 
+     def __init__(
+-        self, choices: cabc.Iterable[ParamTypeValue], case_sensitive: bool = True
++        self,
++        choices: cabc.Iterable[ParamTypeValue],
++        case_sensitive: bool = True,
++        unicode_normalization: str | None = None,
+     ) -> None:
++        if unicode_normalization not in (None, "NFC", "NFD", "NFKC", "NFKD"):
++            raise ValueError("unicode_normalization must be NFC, NFD, NFKC, or NFKD.")
+         self.choices: cabc.Sequence[ParamTypeValue] = tuple(choices)
+         self.case_sensitive = case_sensitive
++        self.unicode_normalization = unicode_normalization
+ 
+     def to_info_dict(self) -> dict[str, t.Any]:
+         info_dict = super().to_info_dict()
+         info_dict["choices"] = self.choices
+         info_dict["case_sensitive"] = self.case_sensitive
++        if self.unicode_normalization is not None:
++            info_dict["unicode_normalization"] = self.unicode_normalization
+         return info_dict
+ 
+     def _normalized_mapping(
+@@ -297,6 +305,13 @@ class Choice(ParamType, t.Generic[ParamTypeValue]):
+         """
+         normed_value = choice.name if isinstance(choice, enum.Enum) else str(choice)
+ 
++        if self.unicode_normalization is not None:
++            import unicodedata
++
++            normed_value = unicodedata.normalize(
++                self.unicode_normalization, normed_value
++            )
++
+         if ctx is not None and ctx.token_normalize_func is not None:
+             normed_value = ctx.token_normalize_func(normed_value)
+ 

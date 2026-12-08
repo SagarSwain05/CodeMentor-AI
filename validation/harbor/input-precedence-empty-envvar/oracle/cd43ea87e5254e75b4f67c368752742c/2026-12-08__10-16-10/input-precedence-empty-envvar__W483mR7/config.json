@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/sagarswain/CodeMentor AI/output/tasks/input-precedence-empty-envvar"
+    },
+    "trial_name": "input-precedence-empty-envvar__W483mR7",
+    "trials_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/input-precedence-empty-envvar/oracle/cd43ea87e5254e75b4f67c368752742c/2026-12-08__10-16-10",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a42ad9f2-7d69-4a57-9f2e-4a5a595c366f"
+}

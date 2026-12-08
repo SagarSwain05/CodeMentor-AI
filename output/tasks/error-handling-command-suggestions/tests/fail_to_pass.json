@@ -1,0 +1,4 @@
+[
+  "/tests/test_feature_error-handling-command-suggestions.py::test_unknown_command_suggests_close_visible_command",
+  "/tests/test_feature_error-handling-command-suggestions.py::test_suggestion_omits_hidden_command_but_still_suggests_visible_one"
+]

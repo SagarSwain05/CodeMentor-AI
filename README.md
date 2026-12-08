@@ -130,6 +130,37 @@ Providers are tried in order, and failures fall through automatically:
 
 Deployed on **Reflex Cloud** —  [https://codementor-ai-lime-ring.reflex.run/](https://codementor-ai-lime-ring.reflex.run/)
 
+---
+
+## Coding Task Factory (Innodata Track 1)
+
+The separate `task_factory` CLI generates five distinct, feature-development task packages
+for the approved [`pallets/click`](https://github.com/pallets/click) repository. It pins the
+Click 8.2.1 baseline (`fd183b2ced1cb5857784fe7fb22f4982f671f098`), verifies the upstream
+test suite, and emits Harbor task directories under `output/tasks/`.
+
+### Run
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install "harbor==0.25.*"
+# Docker must be running for Harbor's nop/oracle passes.
+OLLAMA_MODEL=qwen2.5-coder:7b python -m task_factory run --local-only
+```
+
+The CLI also accepts `--repo pallets/click`, `--commit <full-40-character-sha>`,
+`--output <directory>`, and `--harbor-output <directory>`. Generate one task at a time with
+`--axis <axis> --count 1`; previous packages and validation evidence remain in `output/tasks/`
+for resume. The default strategy intentionally generates exactly five tasks, one for each
+distinct Click behavior axis. `--skip-harbor` is available for development, but those outputs
+are explicitly reported as not end-to-end validated.
+Every accepted task must pass baseline regression checks, fail its new feature tests on the
+unmodified baseline, pass all tests with its reference patch, and kill at least two generated
+mutants. By default, Harbor must then report rewards of 0.0 for `nop` and 1.0 for `oracle`.
+
+See [the Task Factory technical explanation](docs/TECHNICAL_EXPLANATION.md) for the architecture,
+package layout, validation gates, and current limitations.
+
 
 ---
 

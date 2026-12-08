@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-08__10-15-55",
+    "jobs_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/input-precedence-empty-envvar/nop/b039e602196c407185d56be738b145bd",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/Users/sagarswain/CodeMentor AI/output/tasks/input-precedence-empty-envvar"
+        }
+    ]
+}

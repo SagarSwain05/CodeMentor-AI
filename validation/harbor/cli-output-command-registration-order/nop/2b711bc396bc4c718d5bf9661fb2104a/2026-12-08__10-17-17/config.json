@@ -1,0 +1,18 @@
+{
+    "job_name": "2026-12-08__10-17-17",
+    "jobs_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/cli-output-command-registration-order/nop/2b711bc396bc4c718d5bf9661fb2104a",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/Users/sagarswain/CodeMentor AI/output/tasks/cli-output-command-registration-order"
+        }
+    ]
+}

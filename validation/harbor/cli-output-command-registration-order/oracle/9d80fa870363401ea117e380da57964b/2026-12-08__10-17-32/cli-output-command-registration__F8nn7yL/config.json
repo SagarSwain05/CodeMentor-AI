@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/sagarswain/CodeMentor AI/output/tasks/cli-output-command-registration-order"
+    },
+    "trial_name": "cli-output-command-registration__F8nn7yL",
+    "trials_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/cli-output-command-registration-order/oracle/9d80fa870363401ea117e380da57964b/2026-12-08__10-17-32",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "a11a1831-bfae-446e-95bc-67e197587970"
+}

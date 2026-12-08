@@ -1,0 +1,5 @@
+[
+  "/tests/test_feature_type-validation-unicode-choice-normalization.py::test_choice_matches_canonically_equivalent_unicode",
+  "/tests/test_feature_type-validation-unicode-choice-normalization.py::test_choice_supports_compatibility_normalization",
+  "/tests/test_feature_type-validation-unicode-choice-normalization.py::test_choice_rejects_unknown_unicode_normalization"
+]

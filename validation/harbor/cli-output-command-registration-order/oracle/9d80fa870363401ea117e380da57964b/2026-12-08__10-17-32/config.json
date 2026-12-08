@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__10-17-32",
+    "jobs_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/cli-output-command-registration-order/oracle/9d80fa870363401ea117e380da57964b",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/sagarswain/CodeMentor AI/output/tasks/cli-output-command-registration-order"
+        }
+    ]
+}

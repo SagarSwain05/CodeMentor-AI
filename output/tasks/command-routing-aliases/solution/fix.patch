@@ -1,0 +1,48 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index f57ada6..aa26a3f 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1472,6 +1472,8 @@ class Group(Command):
+     :param chain: Allow passing more than one subcommand argument. After parsing
+         a command's arguments, if any arguments remain another command will be
+         matched, and so on.
++    :param command_aliases: Map alternative command names to registered command
++        names. Aliases can be invoked but are not listed in help.
+     :param result_callback: A function to call after the group's and
+         subcommand's callbacks. The value returned by the subcommand is passed.
+         If ``chain`` is enabled, the value will be a list of values returned by
+@@ -1521,6 +1523,7 @@ class Group(Command):
+         subcommand_metavar: str | None = None,
+         chain: bool = False,
+         result_callback: t.Callable[..., t.Any] | None = None,
++        command_aliases: cabc.Mapping[str, str] | None = None,
+         **kwargs: t.Any,
+     ) -> None:
+         super().__init__(name, **kwargs)
+@@ -1547,6 +1550,7 @@ class Group(Command):
+ 
+         self.subcommand_metavar = subcommand_metavar
+         self.chain = chain
++        self.command_aliases = dict(command_aliases or {})
+         # The result callback that is stored. This can be set or
+         # overridden with the :func:`result_callback` decorator.
+         self._result_callback = result_callback
+@@ -1736,7 +1740,17 @@ class Group(Command):
+         """Given a context and a command name, this returns a :class:`Command`
+         object if it exists or returns ``None``.
+         """
+-        return self.commands.get(cmd_name)
++        command = self.commands.get(cmd_name)
++
++        if command is not None:
++            return command
++
++        canonical_name = self.command_aliases.get(cmd_name)
++
++        if canonical_name is None:
++            return None
++
++        return self.commands.get(canonical_name)
+ 
+     def list_commands(self, ctx: Context) -> list[str]:
+         """Returns a list of subcommand names in the order they should appear."""

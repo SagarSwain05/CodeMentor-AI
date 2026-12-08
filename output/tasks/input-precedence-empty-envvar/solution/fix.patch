@@ -1,0 +1,54 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index f57ada6..02151b4 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2363,13 +2363,13 @@ class Parameter:
+         if isinstance(self.envvar, str):
+             rv = os.environ.get(self.envvar)
+ 
+-            if rv:
++            if rv or (rv is not None and getattr(self, "allow_empty_envvar", False)):
+                 return rv
+         else:
+             for envvar in self.envvar:
+                 rv = os.environ.get(envvar)
+ 
+-                if rv:
++                if rv or (rv is not None and getattr(self, "allow_empty_envvar", False)):
+                     return rv
+ 
+         return None
+@@ -2504,6 +2504,8 @@ class Option(Parameter):
+                                parameter will be pulled from an environment
+                                variable in case a prefix is defined on the
+                                context.
++    :param allow_empty_envvar: if this is enabled then an explicitly empty
++                               environment variable overrides the default.
+     :param help: the help string.
+     :param hidden: hide this option from help outputs.
+     :param attrs: Other command arguments described in :class:`Parameter`.
+@@ -2549,6 +2551,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        allow_empty_envvar: bool = False,
+         **attrs: t.Any,
+     ) -> None:
+         if help:
+@@ -2632,6 +2635,7 @@ class Option(Parameter):
+                 self.default = 0
+ 
+         self.allow_from_autoenv = allow_from_autoenv
++        self.allow_empty_envvar = allow_empty_envvar
+         self.help = help
+         self.show_default = show_default
+         self.show_choices = show_choices
+@@ -2672,6 +2676,8 @@ class Option(Parameter):
+             count=self.count,
+             hidden=self.hidden,
+         )
++        if self.allow_empty_envvar:
++            info_dict["allow_empty_envvar"] = True
+         return info_dict
+ 
+     def get_error_hint(self, ctx: Context) -> str:

@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/sagarswain/CodeMentor AI/output/tasks/command-routing-aliases"
+    },
+    "trial_name": "command-routing-aliases__CpSWgHt",
+    "trials_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/command-routing-aliases/oracle/ce4d4d26494340a59f800f901746dcde/2026-12-08__10-14-42",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "29f0df12-5901-45d9-ad02-713e62f66203"
+}

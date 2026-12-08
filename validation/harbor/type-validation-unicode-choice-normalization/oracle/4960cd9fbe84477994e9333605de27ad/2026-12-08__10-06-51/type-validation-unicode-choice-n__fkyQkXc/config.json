@@ -1,0 +1,12 @@
+{
+    "task": {
+        "path": "/Users/sagarswain/CodeMentor AI/output/tasks/type-validation-unicode-choice-normalization"
+    },
+    "trial_name": "type-validation-unicode-choice-n__fkyQkXc",
+    "trials_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/type-validation-unicode-choice-normalization/oracle/4960cd9fbe84477994e9333605de27ad/2026-12-08__10-06-51",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "85eeea0b-de1e-443b-a64b-4ae592cb6891"
+}

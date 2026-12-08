@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/sagarswain/CodeMentor AI/output/tasks/command-routing-aliases"
+    },
+    "trial_name": "command-routing-aliases__yZ6qtZ5",
+    "trials_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/command-routing-aliases/nop/e9f1a8d5e6de43d48604709115823d2b/2026-12-08__10-14-27",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "653e1df2-efd6-47a7-b9e9-54ffc47c1a36"
+}

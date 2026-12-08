@@ -1,0 +1,13 @@
+{
+    "job_name": "2026-12-08__10-16-10",
+    "jobs_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/input-precedence-empty-envvar/oracle/cd43ea87e5254e75b4f67c368752742c",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/sagarswain/CodeMentor AI/output/tasks/input-precedence-empty-envvar"
+        }
+    ]
+}

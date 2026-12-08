@@ -1,0 +1,4 @@
+[
+  "/tests/test_feature_cli-output-command-registration-order.py::test_help_can_preserve_registration_order",
+  "/tests/test_feature_cli-output-command-registration-order.py::test_help_remains_sorted_by_default"
+]

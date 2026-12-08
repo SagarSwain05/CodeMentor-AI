@@ -1,0 +1,36 @@
+schema_version = "1.4"
+
+[task]
+name = "innodata-click/error-handling-command-suggestions"
+version = "1.0.0"
+authors = []
+keywords = ["click", "feature-development", "error-handling-interactive-ux"]
+
+[metadata]
+author_name = "CodeMentor AI"
+difficulty = "medium"
+category = "programming"
+tags = ["click", "feature-development", "error-handling-interactive-ux"]
+repository = "pallets/click"
+base_commit = "fd183b2ced1cb5857784fe7fb22f4982f671f098"
+license = "BSD-3-Clause"
+variation_axis = "error-handling-interactive-ux"
+
+[verifier]
+timeout_sec = 600.0
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+build_timeout_sec = 1200.0
+cpus = 2
+memory_mb = 4096
+storage_mb = 10240
+gpus = 0
+mcp_servers = []
+
+[verifier.env]
+
+[solution.env]

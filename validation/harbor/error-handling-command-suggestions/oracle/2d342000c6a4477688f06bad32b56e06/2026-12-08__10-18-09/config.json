@@ -1,0 +1,12 @@
+{
+    "jobs_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/error-handling-command-suggestions/oracle/2d342000c6a4477688f06bad32b56e06",
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "tasks": [
+        {
+            "path": "/Users/sagarswain/CodeMentor AI/output/tasks/error-handling-command-suggestions"
+        }
+    ]
+}

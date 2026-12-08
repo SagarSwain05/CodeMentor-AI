@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/sagarswain/CodeMentor AI/output/tasks/input-precedence-empty-envvar"
+    },
+    "trial_name": "input-precedence-empty-envvar__VkW6JMD",
+    "trials_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/input-precedence-empty-envvar/nop/b039e602196c407185d56be738b145bd/2026-12-08__10-15-55",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "955bf191-2405-4d14-a830-1a4a54b69710"
+}

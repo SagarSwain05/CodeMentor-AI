@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/sagarswain/CodeMentor AI/output/tasks/cli-output-command-registration-order"
+    },
+    "trial_name": "cli-output-command-registration__Juox8HU",
+    "trials_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/cli-output-command-registration-order/nop/2b711bc396bc4c718d5bf9661fb2104a/2026-12-08__10-17-17",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "411ff0d9-ff13-4ce1-b027-9e706ce4ca0b"
+}

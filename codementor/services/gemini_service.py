@@ -24,6 +24,7 @@ import time
 import urllib.request
 from dataclasses import dataclass
 
+import httpx
 from dotenv import load_dotenv
 from openai import (
     AsyncOpenAI, APIConnectionError, APIStatusError, APITimeoutError,
@@ -60,6 +61,8 @@ _discovered: dict[tuple[str, str], str] = {}   # (backend, key suffix) → model
 _REASONING_PREFIXES = ("openai/gpt-oss", "gemini-", "gpt-5", "o3", "o4")
 
 REQUEST_DEADLINE = float(os.environ.get("AI_REQUEST_DEADLINE", "60"))  # seconds per attempt
+OLLAMA_REQUEST_DEADLINE = float(os.environ.get("OLLAMA_REQUEST_DEADLINE", "300"))
+OLLAMA_CONTEXT_SIZE = int(os.environ.get("OLLAMA_CONTEXT_SIZE", "16384"))
 
 _ollama_ok: bool | None = None
 _ollama_checked_at = 0.0
@@ -102,7 +105,8 @@ class Provider:
     def client(self) -> AsyncOpenAI:
         # No SDK retries: on 429 the SDK would sleep for Retry-After (up to a minute on
         # free tiers). _complete() fails over to the next provider instead.
-        return AsyncOpenAI(base_url=self.base_url, api_key=self.api_key, timeout=45.0, max_retries=0)
+        timeout = OLLAMA_REQUEST_DEADLINE if self.backend == "ollama" else 45.0
+        return AsyncOpenAI(base_url=self.base_url, api_key=self.api_key, timeout=timeout, max_retries=0)
 
 
 def detect_key_provider(key: str) -> str:
@@ -179,11 +183,14 @@ async def _discover_model(p: Provider) -> str:
     cache_key = (p.backend, p.api_key[-6:])
     if cache_key in _discovered:
         return _discovered[cache_key]
+    client = p.client()
     try:
-        listing = await p.client().models.list()
+        listing = await client.models.list()
         model = _pick_model(p.backend, [m.id for m in listing.data])
     except Exception:
         model = ""
+    finally:
+        await client.close()
     _discovered[cache_key] = model
     return model
 
@@ -201,12 +208,35 @@ async def _complete(messages: list[dict], keys: dict | None, *, temperature: flo
     errors: list[str] = []
     tried: set[tuple[str, str, str]] = set()
     for p in cands:
+        request_deadline = (
+            OLLAMA_REQUEST_DEADLINE if p.backend == "ollama" else REQUEST_DEADLINE
+        )
         p.model = _effective_model(p)
         key_id = p.api_key[-6:]
         if (p.backend, p.model, key_id) in tried:
             continue
         tried.add((p.backend, p.model, key_id))
-        use_json = json_mode and p.backend in ("groq", "openai", "gemini")
+        use_json = json_mode and p.backend in ("ollama", "groq", "openai", "gemini")
+        if p.backend == "ollama":
+            try:
+                text = await asyncio.wait_for(
+                    _ollama_complete(
+                        p,
+                        messages,
+                        temperature=temperature,
+                        max_tokens=max_tokens,
+                        json_mode=json_mode,
+                    ),
+                    timeout=request_deadline,
+                )
+                if text.strip():
+                    return text, p
+                errors.append(f"{p.label}: empty response")
+            except asyncio.TimeoutError:
+                errors.append(f"{p.label}: no response within {request_deadline:.0f}s")
+            except (httpx.HTTPError, ValueError, TypeError) as e:
+                errors.append(f"{p.label}: {_short(e)}")
+            continue
         simple = False          # True → retry without optional params (JSON mode, reasoning effort)
         rediscovered = False
         transient_retried = False
@@ -217,11 +247,14 @@ async def _complete(messages: list[dict], keys: dict | None, *, temperature: flo
                     kwargs["response_format"] = {"type": "json_object"}
                 if p.model.startswith(_REASONING_PREFIXES):
                     kwargs["reasoning_effort"] = "low"  # faster; leaves tokens for the answer
+            client = p.client()
             try:
                 # Hard wall-clock deadline: httpx timeouts are per socket read and
                 # can't catch every stall, so one provider can never hang a review.
-                resp = await asyncio.wait_for(p.client().chat.completions.create(**kwargs),
-                                              timeout=REQUEST_DEADLINE)
+                resp = await asyncio.wait_for(
+                    client.chat.completions.create(**kwargs),
+                    timeout=request_deadline,
+                )
                 text = resp.choices[0].message.content or ""
                 if text.strip():
                     return text, p
@@ -252,7 +285,7 @@ async def _complete(messages: list[dict], keys: dict | None, *, temperature: flo
                 errors.append(f"{p.label}: model not available")
                 break
             except asyncio.TimeoutError:
-                errors.append(f"{p.label}: no response within {REQUEST_DEADLINE:.0f}s")
+                errors.append(f"{p.label}: no response within {request_deadline:.0f}s")
                 break
             except (APIConnectionError, APITimeoutError) as e:
                 if not transient_retried:
@@ -271,11 +304,61 @@ async def _complete(messages: list[dict], keys: dict | None, *, temperature: flo
             except Exception as e:  # pragma: no cover — defensive
                 errors.append(f"{p.label}: {_short(e)}")
                 break
+            finally:
+                await client.close()
     raise AIUnavailable(
         "## AI providers unavailable\n\nEvery configured provider failed:\n\n"
         + "\n".join(f"- {e}" for e in errors)
         + "\n\n> Static analysis results above are still complete. Add another key in **Settings** for failover."
     )
+
+
+async def _ollama_complete(
+    provider: Provider,
+    messages: list[dict],
+    *,
+    temperature: float,
+    max_tokens: int,
+    json_mode: bool,
+) -> str:
+    request: dict = {
+        "model": provider.model,
+        "messages": messages,
+        "stream": False,
+        "options": {
+            "temperature": temperature,
+            "num_predict": max_tokens,
+            "num_ctx": OLLAMA_CONTEXT_SIZE,
+        },
+    }
+    if json_mode:
+        request["format"] = "json"
+    async with httpx.AsyncClient(timeout=OLLAMA_REQUEST_DEADLINE) as client:
+        response = await client.post(f"{_ollama_base()}/api/chat", json=request)
+        response.raise_for_status()
+    message = response.json().get("message")
+    if not isinstance(message, dict) or not isinstance(message.get("content"), str):
+        raise ValueError("Ollama returned no message content")
+    return message["content"]
+
+
+async def generate_text(
+    system_prompt: str,
+    user_prompt: str,
+    *,
+    max_tokens: int = 4000,
+    json_mode: bool = False,
+    keys: dict | None = None,
+) -> str:
+    """Generate text for internal tooling using the configured provider failover."""
+    text, _ = await _complete(
+        [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
+        keys,
+        temperature=0.2,
+        max_tokens=max_tokens,
+        json_mode=json_mode,
+    )
+    return text
 
 
 def _short(e: Exception) -> str:

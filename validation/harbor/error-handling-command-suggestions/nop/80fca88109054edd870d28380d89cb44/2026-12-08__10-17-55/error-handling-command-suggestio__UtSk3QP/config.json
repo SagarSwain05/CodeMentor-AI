@@ -1,0 +1,15 @@
+{
+    "task": {
+        "path": "/Users/sagarswain/CodeMentor AI/output/tasks/error-handling-command-suggestions"
+    },
+    "trial_name": "error-handling-command-suggestio__UtSk3QP",
+    "trials_dir": "/Users/sagarswain/CodeMentor AI/validation/harbor/error-handling-command-suggestions/nop/80fca88109054edd870d28380d89cb44/2026-12-08__10-17-55",
+    "agent": {
+        "name": "nop"
+    },
+    "environment": {
+        "type": "docker",
+        "delete": false
+    },
+    "job_id": "89be44c8-2971-494d-9588-52af02c770e7"
+}

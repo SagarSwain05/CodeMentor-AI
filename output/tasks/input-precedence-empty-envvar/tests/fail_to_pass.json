@@ -1,0 +1,5 @@
+[
+  "/tests/test_feature_input-precedence-empty-envvar.py::test_empty_environment_value_overrides_default_when_enabled",
+  "/tests/test_feature_input-precedence-empty-envvar.py::test_empty_environment_value_uses_default_when_disabled",
+  "/tests/test_feature_input-precedence-empty-envvar.py::test_missing_environment_value_uses_default"
+]
