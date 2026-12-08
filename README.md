@@ -152,8 +152,9 @@ The CLI also accepts `--repo pallets/click`, `--commit <full-40-character-sha>`,
 `--output <directory>`, and `--harbor-output <directory>`. Generate one task at a time with
 `--axis <axis> --count 1`; previous packages and validation evidence remain in `output/tasks/`
 for resume. The default strategy intentionally generates exactly five tasks, one for each
-distinct Click behavior axis. `--skip-harbor` is available for development, but those outputs
-are explicitly reported as not end-to-end validated.
+distinct Click behavior axis. `--allow-existing-axis` permits a new, uniquely named task variant
+for an axis that already has a package. `--skip-harbor` is available for development, but those
+outputs are explicitly reported as not end-to-end validated.
 Every accepted task must pass baseline regression checks, fail its new feature tests on the
 unmodified baseline, pass all tests with its reference patch, and kill at least two generated
 mutants. By default, Harbor must then report rewards of 0.0 for `nop` and 1.0 for `oracle`.
@@ -162,9 +163,22 @@ See [the Task Factory technical explanation](docs/TECHNICAL_EXPLANATION.md) for 
 package layout, validation gates, and current limitations.
 
 The browser inspector is available at `/task-factory`. It reads task packages, the validation
-report, and saved Harbor evidence in both local and hosted deployments. Harbor execution is
-local-only: run the app with `TASK_FACTORY_ENABLE_HARBOR_RUNNER=1`, Docker, and Harbor on `PATH`.
-Fly/Reflex Cloud runtimes remain read-only regardless of this setting.
+report, and saved Harbor evidence in both local and hosted deployments. The page can also dispatch
+one task-generation job to the `Generate and validate a Harbor task` GitHub Actions workflow.
+This creates one new variant on the selected axis; it does not overwrite the five committed
+packages.
+This hosted trigger is disabled until the app backend has `TASK_FACTORY_ADMIN_TOKEN` and a
+fine-grained `TASK_FACTORY_GITHUB_TOKEN` with Actions read/write and Contents read permissions.
+Configure at least one `TASK_FACTORY_GROQ_API_KEY`, `TASK_FACTORY_GEMINI_API_KEY`, or
+`TASK_FACTORY_OPENAI_API_KEY` GitHub Actions secret for model access. The workflow runs on a
+GitHub-hosted Docker runner and retains the task package and Harbor evidence as an Actions
+artifact for 30 days; it does not automatically add generated packages to the deployed inspector.
+The workflow will fail early unless at least one model-provider key is configured in GitHub
+Actions secrets.
+
+Local Harbor execution remains available only when running Reflex locally with
+`TASK_FACTORY_ENABLE_HARBOR_RUNNER=1`, Docker, and Harbor on `PATH`. Fly/Reflex Cloud runtimes
+never run Harbor inside the web backend.
 
 
 ---

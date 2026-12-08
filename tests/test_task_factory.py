@@ -17,7 +17,7 @@ from task_factory.config import (
     validate_commit,
     validate_repository,
 )
-from task_factory.cli import _write_validation_report, build_parser
+from task_factory.cli import _validate_args, _write_validation_report, build_parser
 from task_factory.generator import (
     GenerationError,
     _check_patch,
@@ -167,6 +167,51 @@ class TaskFactoryTests(unittest.TestCase):
         )
         self.assertEqual(args.axis, TASK_AXES[0])
         self.assertTrue(args.local_only)
+
+    def test_cli_supports_one_additional_task_for_a_completed_axis(self):
+        args = build_parser().parse_args(
+            [
+                "run",
+                "--axis",
+                TASK_AXES[0],
+                "--count",
+                "1",
+                "--allow-existing-axis",
+            ]
+        )
+        self.assertTrue(args.allow_existing_axis)
+
+    def test_existing_axis_flag_requires_one_axis_and_one_task(self):
+        parser = build_parser()
+        no_axis = parser.parse_args(["run", "--allow-existing-axis"])
+        with self.assertRaisesRegex(ValueError, "requires --axis"):
+            _validate_args(no_axis)
+
+        multiple_tasks = parser.parse_args(
+            [
+                "run",
+                "--axis",
+                TASK_AXES[0],
+                "--count",
+                "5",
+                "--allow-existing-axis",
+            ]
+        )
+        with self.assertRaisesRegex(ValueError, "requires --count 1"):
+            _validate_args(multiple_tasks)
+
+        one_task = parser.parse_args(
+            [
+                "run",
+                "--axis",
+                TASK_AXES[0],
+                "--count",
+                "1",
+                "--allow-existing-axis",
+            ]
+        )
+        with patch("task_factory.cli.shutil.which", return_value="/usr/bin/tool"):
+            _validate_args(one_task)
 
     def test_validation_report_includes_task_rewards_and_timings(self):
         report = {

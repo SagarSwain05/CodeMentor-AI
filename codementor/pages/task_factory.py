@@ -5,6 +5,7 @@ import reflex as rx
 from codementor.components.navbar import navbar, notification_toast
 from codementor.components.theme import COLORS
 from codementor.states.task_factory_state import TaskFactoryState
+from task_factory.config import TASK_AXES
 
 
 def _task_button(task_name: str) -> rx.Component:
@@ -91,6 +92,145 @@ def _actions() -> rx.Component:
         background=COLORS["bg_secondary"],
         border=f"1px solid {COLORS['border']}",
         border_radius="8px",
+    )
+
+
+def _generation_panel() -> rx.Component:
+    return rx.box(
+        rx.vstack(
+            rx.hstack(
+                rx.heading(
+                    "Generate a new task",
+                    size="4",
+                    color=COLORS["text_primary"],
+                ),
+                rx.badge(
+                    "GitHub Actions worker",
+                    color_scheme="blue",
+                    variant="soft",
+                ),
+                spacing="2",
+                align="center",
+                wrap="wrap",
+            ),
+            rx.text(
+                "Choose one Click feature axis. The hosted worker generates and validates "
+                "one task; its package and Harbor logs are saved as a workflow artifact.",
+                color=COLORS["text_secondary"],
+                font_size="13px",
+            ),
+            rx.form(
+                rx.hstack(
+                    rx.select(
+                        list(TASK_AXES),
+                        name="axis",
+                        default_value=TASK_AXES[0],
+                        width="100%",
+                    ),
+                    rx.input(
+                        name="admin_token",
+                        type="password",
+                        required=True,
+                        placeholder="Task Factory admin token",
+                        width="100%",
+                        background=COLORS["bg_primary"],
+                        border_color=COLORS["border"],
+                        color=COLORS["text_primary"],
+                    ),
+                    rx.button(
+                        "Generate and validate",
+                        type="submit",
+                        disabled=rx.cond(
+                            TaskFactoryState.generation_enabled,
+                            TaskFactoryState.generation_dispatching,
+                            True,
+                        ),
+                        color_scheme="blue",
+                        flex_shrink="0",
+                    ),
+                    width="100%",
+                    wrap="wrap",
+                    align="center",
+                ),
+                on_submit=TaskFactoryState.start_task_generation,
+                reset_on_submit=True,
+                width="100%",
+            ),
+            rx.cond(
+                TaskFactoryState.generation_enabled,
+                rx.text(
+                    "Protected by the configured admin token. Model-provider keys are kept "
+                    "in GitHub Actions secrets and are never sent by the browser; at least "
+                    "one provider key is required there.",
+                    color=COLORS["text_muted"],
+                    font_size="11px",
+                ),
+                rx.text(
+                    "Generation is disabled until TASK_FACTORY_ADMIN_TOKEN and "
+                    "TASK_FACTORY_GITHUB_TOKEN are configured on the app backend.",
+                    color=COLORS["text_muted"],
+                    font_size="11px",
+                ),
+            ),
+            rx.cond(
+                TaskFactoryState.generation_status != "Idle",
+                rx.vstack(
+                    rx.hstack(
+                        rx.badge(
+                            TaskFactoryState.generation_status,
+                            color_scheme=rx.cond(
+                                TaskFactoryState.generation_status == "Dispatched",
+                                "green",
+                                rx.cond(
+                                    TaskFactoryState.generation_status == "Failed",
+                                    "red",
+                                    "blue",
+                                ),
+                            ),
+                            variant="soft",
+                        ),
+                        rx.text(
+                            "Request:",
+                            color=COLORS["text_muted"],
+                            font_size="11px",
+                        ),
+                        rx.code(
+                            TaskFactoryState.generation_request_id,
+                            font_size="11px",
+                        ),
+                        spacing="2",
+                        align="center",
+                        wrap="wrap",
+                    ),
+                    rx.text(
+                        TaskFactoryState.generation_message,
+                        color=COLORS["text_secondary"],
+                        font_size="12px",
+                    ),
+                    rx.cond(
+                        TaskFactoryState.generation_workflow_url != "",
+                        rx.link(
+                            "Open GitHub Actions",
+                            href=TaskFactoryState.generation_workflow_url,
+                            color=COLORS["accent_blue"],
+                            text_decoration="underline",
+                        ),
+                        rx.box(),
+                    ),
+                    align="start",
+                    width="100%",
+                ),
+                rx.box(),
+            ),
+            spacing="3",
+            align="stretch",
+            width="100%",
+        ),
+        padding="14px",
+        background=COLORS["bg_secondary"],
+        border=f"1px solid {COLORS['border']}",
+        border_radius="8px",
+        width="100%",
     )
 
 
@@ -250,6 +390,7 @@ def task_factory() -> rx.Component:
                     ),
                     rx.vstack(
                         _actions(),
+                        _generation_panel(),
                         _workspace(),
                         spacing="3",
                         width="100%",

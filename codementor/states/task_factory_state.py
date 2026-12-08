@@ -3,9 +3,16 @@
 from __future__ import annotations
 
 import asyncio
+import uuid
+from typing import Any
 
 import reflex as rx
 
+from codementor.services.task_factory_dispatch_service import (
+    TaskFactoryDispatchError,
+    dispatch_task_generation,
+    task_factory_generation_enabled,
+)
 from codementor.services.task_factory_ui_service import (
     REPOSITORY_ROOT,
     build_harbor_command,
@@ -20,6 +27,7 @@ from codementor.services.task_factory_ui_service import (
 )
 
 _HARBOR_RUN_LOCK = asyncio.Lock()
+_TASK_FACTORY_DISPATCH_LOCK = asyncio.Lock()
 _HARBOR_TIMEOUT_SECONDS = 45 * 60
 _MAX_LIVE_LOG_CHARS = 64_000
 
@@ -51,6 +59,12 @@ class TaskFactoryState(rx.State):
     runner_mode: str = "Local Read-Only Mode"
     last_exit_code: int = -1
     run_status: str = "Idle"
+    generation_enabled: bool = False
+    generation_dispatching: bool = False
+    generation_status: str = "Idle"
+    generation_message: str = ""
+    generation_request_id: str = ""
+    generation_workflow_url: str = ""
 
     def _load_selected_task(self, task_name: str) -> None:
         self.selected_task = task_name
@@ -72,6 +86,7 @@ class TaskFactoryState(rx.State):
         self.tasks = list_tasks()
         self.docker_ready = can_run_harbor_locally()
         self.runner_mode = harbor_execution_mode()
+        self.generation_enabled = task_factory_generation_enabled()
         self.report_md = read_validation_report()
         self.harbor_lint_report = read_harbor_lint_report()
         selected_task = (
@@ -111,6 +126,45 @@ class TaskFactoryState(rx.State):
             return
         self.selected_saved_log = rel_path
         self.saved_log_content = read_harbor_log(self.selected_task, rel_path)
+
+    @rx.event(background=True)
+    async def start_task_generation(self, form_data: dict[str, Any]) -> None:
+        async with self:
+            if self.generation_dispatching:
+                return
+            request_id = uuid.uuid4().hex
+            axis_value = form_data.get("axis", "")
+            token_value = form_data.get("admin_token", "")
+            axis = axis_value if isinstance(axis_value, str) else ""
+            admin_token = token_value if isinstance(token_value, str) else ""
+            self.generation_dispatching = True
+            self.generation_status = "Submitting"
+            self.generation_message = "Checking access and submitting the task request..."
+            self.generation_request_id = request_id
+            self.generation_workflow_url = ""
+
+        try:
+            async with _TASK_FACTORY_DISPATCH_LOCK:
+                dispatch = await dispatch_task_generation(
+                    axis=axis,
+                    request_id=request_id,
+                    admin_token=admin_token,
+                )
+        except TaskFactoryDispatchError as exc:
+            async with self:
+                self.generation_status = "Failed"
+                self.generation_message = str(exc)
+        else:
+            async with self:
+                self.generation_status = "Dispatched"
+                self.generation_message = (
+                    "GitHub Actions accepted the request. If validation succeeds, the package "
+                    "and Harbor evidence will be available as a workflow artifact for 30 days."
+                )
+                self.generation_workflow_url = dispatch.workflow_url
+        finally:
+            async with self:
+                self.generation_dispatching = False
 
     async def _stream_harbor_output(
         self,

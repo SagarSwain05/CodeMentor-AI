@@ -15,7 +15,8 @@ Do not pass an arbitrary URL or repository name to the CLI.
 
 `python -m task_factory run` performs the full five-axis workflow sequentially.
 Use `python -m task_factory run --axis <axis> --count 1` to generate one axis at a time;
-completed packages and evidence are persisted after each success.
+completed packages and evidence are persisted after each success. `--allow-existing-axis`
+permits another candidate on a completed axis while still rejecting duplicate task IDs.
 
 The workflow performs these steps:
 
@@ -93,6 +94,19 @@ The hosted app is read-only. Live lint/nop/oracle execution is enabled only on a
 environment markers disable it regardless of the opt-in flag. The runner uses fixed argument
 vectors and allowlisted task IDs/modes with `create_subprocess_exec` (no shell), limits concurrent
 runs, streams bounded output, and terminates jobs after 45 minutes.
+
+The page can dispatch one task-generation request to `.github/workflows/task-factory-generate.yml`.
+The Reflex backend requires a configured shared admin token for each request and a separate
+fine-grained GitHub token to dispatch the fixed workflow. The token is checked server-side and is
+not stored in Reflex state. The workflow accepts only the configured Click variation axes and a
+server-generated request ID, runs the existing CLI with Docker and Harbor on a GitHub-hosted
+runner, and uploads task files plus validation logs as a 30-day Actions artifact. Model-provider
+credentials are read only from GitHub Actions secrets. Generated packages are job-scoped and are
+not written into the app's local inspector directory. The worker starts from the committed task
+set, so generated task IDs must be unique and existing packages are preserved. No job is
+dispatched until the app's
+deployment secrets are configured; at least one model-provider Actions secret is also required
+for the workflow to proceed past its configuration check.
 
 ## Reused CodeMentor AI components
 

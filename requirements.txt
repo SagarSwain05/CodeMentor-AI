@@ -27,3 +27,4 @@ psycopg2-binary>=2.9.9 # PostgreSQL adapter (for production DB)
 
 # ── Utilities ─────────────────────────────────────────────────────────────────
 python-dotenv>=1.0.0   # .env file loader
+httpx>=0.27,<1.0       # asynchronous GitHub Actions workflow dispatch

@@ -40,6 +40,11 @@ def build_parser() -> argparse.ArgumentParser:
         choices=TASK_AXES,
         help="generate one selected variation axis, preserving previously generated packages",
     )
+    run.add_argument(
+        "--allow-existing-axis",
+        action="store_true",
+        help="allow another task for an axis that already has a validated package",
+    )
     run.add_argument("--output", type=Path, default=Path("output/tasks"), help="task package output directory")
     run.add_argument(
         "--harbor-output",
@@ -63,6 +68,10 @@ def build_parser() -> argparse.ArgumentParser:
 def _validate_args(args: argparse.Namespace) -> None:
     validate_repository(args.repo)
     validate_commit(args.commit)
+    if args.allow_existing_axis and args.axis is None:
+        raise ValueError("--allow-existing-axis requires --axis.")
+    if args.allow_existing_axis and args.count != 1:
+        raise ValueError("--allow-existing-axis requires --count 1.")
     if args.axis is None and args.count != len(TASK_AXES):
         raise ValueError(f"This strategy requires exactly {len(TASK_AXES)} tasks (one per variation axis).")
     if args.axis is not None and args.count not in (1, len(TASK_AXES)):
@@ -208,11 +217,16 @@ def _generate(args: argparse.Namespace) -> int:
         validation_reports.append(report)
     completed = {report["task_id"] for report in validation_reports}
     completed_axes = {report["variation_axis"] for report in validation_reports}
-    if len(completed) != len(validation_reports) or len(completed_axes) != len(validation_reports):
-        raise ValidationError("Prior evidence contains duplicate task IDs or variation axes.")
-    if args.axis and args.axis in completed_axes:
+    if len(completed) != len(validation_reports):
+        raise ValidationError("Prior evidence contains duplicate task IDs.")
+    if (
+        len(completed_axes) != len(validation_reports)
+        and not args.allow_existing_axis
+    ):
+        raise ValidationError("Prior evidence contains duplicate variation axes.")
+    if args.axis and args.axis in completed_axes and not args.allow_existing_axis:
         raise ValidationError(f"Variation axis {args.axis!r} already has a validated package.")
-    if completed_axes == set(TASK_AXES):
+    if completed_axes == set(TASK_AXES) and not args.allow_existing_axis:
         _write_validation_report(
             output_root / "validation_report.md",
             validation_reports,
@@ -352,10 +366,16 @@ def _generate(args: argparse.Namespace) -> int:
         == set(TASK_AXES),
         local_only=args.local_only,
     )
-    print(
-        f"Generated {len(completed) - initial_completed_count} new packages; "
-        f"{len(completed)}/{len(TASK_AXES)} total in {output_root}"
-    )
+    if args.allow_existing_axis:
+        print(
+            f"Generated {len(completed) - initial_completed_count} new packages; "
+            f"{len(completed)} unique packages across {len(completed_axes)} axes in {output_root}"
+        )
+    else:
+        print(
+            f"Generated {len(completed) - initial_completed_count} new packages; "
+            f"{len(completed)}/{len(TASK_AXES)} total in {output_root}"
+        )
     print(f"Validation evidence: {evidence_dir}")
     return 0
 
