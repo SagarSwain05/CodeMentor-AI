@@ -32,9 +32,11 @@ The workflow performs these steps:
 5. In normal runs, ask the model for structured source replacements, an instruction, feature
    tests, and mutation changes. The factory applies replacements in a temporary worktree and asks
    Git to produce the unified patch; the model does not author raw diffs. Mutations are requested
-   separately so they can be independently validated. The submission packages in this run were
-   hand-authored after local model candidates repeatedly failed validation; the factory gates were
-   not weakened.
+   separately so they can be independently validated. Each replacement must be one complete
+   top-level class or function matching its requested symbol; imports and helpers stay inside the
+   replacement definition. Invalid candidates receive this contract as repair feedback, and the
+   factory gates are not weakened. The submission packages were hand-authored after local model
+   candidates repeatedly failed validation.
 6. Validate in separate Git worktrees. Existing regression tests must pass on baseline; every
    feature test must fail on baseline; the solution must pass both groups; and every mutant must
    be killed by the feature tests. CodeMentor's syntax and security analyzers are also applied

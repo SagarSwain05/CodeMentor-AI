@@ -27,6 +27,7 @@ from task_factory.generator import (
     _feature_code_context,
     _markdown_instruction,
     _pytest_test_nodes,
+    _replace_ast_symbol,
     _solution_patch,
     generate_ideas,
 )
@@ -381,6 +382,25 @@ class TaskFactoryTests(unittest.TestCase):
                 "    def get_message(self):\n"
                 "        return 'broken'\n",
             )
+
+    def test_invalid_replacement_feedback_explains_single_symbol_contract(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "types.py"
+            source.write_text(
+                "class IterableParamType:\n    pass\n",
+                encoding="utf-8",
+            )
+
+            with self.assertRaisesRegex(
+                GenerationError,
+                r"exactly one top-level.*Include no imports or other top-level statements",
+            ):
+                _replace_ast_symbol(
+                    source,
+                    "IterableParamType",
+                    "from collections.abc import Iterable\n"
+                    "class IterableParamType:\n    pass\n",
+                )
 
     def test_instruction_without_heading_gets_a_title_heading(self):
         self.assertEqual(

@@ -49,6 +49,12 @@ _AXIS_SOURCE_PATHS = {
         "src/click/termui.py",
     ),
 }
+_AST_REPLACEMENT_GUIDANCE = """Each `new_source` must contain exactly one complete top-level
+class, function, or async function definition, named exactly as the final component of `symbol`.
+Do not include imports, assignments, additional definitions, code fences, or prose. Put required
+imports inside the changed function or method, and keep helpers nested inside a replaced class.
+For `Class.method`, provide a complete definition named `method`; for `Class`, provide a complete
+class definition named `Class`."""
 
 
 def _call_model(system_prompt: str, user_prompt: str, max_tokens: int = 3000) -> str:
@@ -288,6 +294,8 @@ Use AST symbol replacements rather than unified-diff syntax. Each symbol must id
 existing class or function, or a new method on an existing class in the supplied source.
 Preserve existing decorators unless the feature intentionally changes them. Keep changes small
 and confined to the allowed paths. Return only these three fields.
+AST replacement contract:
+{_AST_REPLACEMENT_GUIDANCE}
 Do not omit any field.
 The test module must use only local deterministic behavior; no network, credentials, sleeps, or
 environment-specific assumptions. Tests must collect on the unmodified baseline and fail through
@@ -348,7 +356,9 @@ Feature tests:
 
 Allowed source paths: {", ".join(sorted(allowed_paths))}
 Every symbol must be in the validated solution or an existing class in the source snippets.
-Use valid Python definitions. Do not mutate tests, add network behavior, or change unrelated code.
+Use valid Python definitions and follow this replacement contract:
+{_AST_REPLACEMENT_GUIDANCE}
+Do not mutate tests, add network behavior, or change unrelated code.
 
 Repair feedback:
 {repair_feedback or "None"}
@@ -588,8 +598,15 @@ def _replace_ast_symbol(source_path: Path, symbol: str, new_source: str) -> None
         )
         or replacement_node.name != components[-1]
     ):
+        found = ", ".join(
+            f"{type(node).__name__} {getattr(node, 'name', '')}".strip()
+            for node in replacement_tree.body
+        ) or "nothing"
         raise GenerationError(
-            f"Replacement source must define exactly one symbol named {components[-1]!r}."
+            f"Replacement for {symbol!r} must contain exactly one top-level class/function "
+            f"named {components[-1]!r}; found: {found}. Include no imports or other top-level "
+            "statements in new_source; place imports inside a method and keep helpers nested "
+            "inside the replacement class."
         )
 
     nodes = tree.body
